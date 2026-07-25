@@ -17,6 +17,9 @@
 package edu.usf.cutr.gtfsrtvalidator.lib.model;
 
 import com.google.transit.realtime.GtfsRealtime;
+import com.google.protobuf.Descriptors;
+import com.google.protobuf.Message;
+import com.google.protobuf.UnknownFieldSet;
 import com.googlecode.protobuf.format.JsonFormat;
 
 import jakarta.persistence.*;
@@ -68,6 +71,32 @@ public class ViewFeedMessageModel {
         } catch (IOException e) {
             e.printStackTrace();
         }
-        this.jsonFeedMessage = JsonFormat.printToString(feedMessage);
+        this.jsonFeedMessage = JsonFormat.printToString(clearUnknownFields(feedMessage));
+    }
+
+    /**
+     * Older GTFS-RT bindings preserve newer protobuf fields as unknown data, which the legacy
+     * JSON formatter cannot serialize as valid JSON.  Exclude only those unrecognized fields.
+     */
+    private Message clearUnknownFields(Message message) {
+        Message.Builder builder = message.toBuilder();
+        builder.setUnknownFields(UnknownFieldSet.getDefaultInstance());
+
+        for (Descriptors.FieldDescriptor field : message.getDescriptorForType().getFields()) {
+            if (field.getJavaType() != Descriptors.FieldDescriptor.JavaType.MESSAGE) {
+                continue;
+            }
+
+            if (field.isRepeated()) {
+                for (int index = 0; index < message.getRepeatedFieldCount(field); index++) {
+                    Message nestedMessage = (Message) message.getRepeatedField(field, index);
+                    builder.setRepeatedField(field, index, clearUnknownFields(nestedMessage));
+                }
+            } else if (message.hasField(field)) {
+                builder.setField(field, clearUnknownFields((Message) message.getField(field)));
+            }
+        }
+
+        return builder.build();
     }
 }

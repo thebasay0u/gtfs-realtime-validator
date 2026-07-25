@@ -46,11 +46,15 @@ $.get(server + "/api/gtfs-rt-feed/iterationSummary?iterationId=" + iterationId +
 // Get the feedMessage from server for a particular 'iterationId' and display in plain text format to user.
 $.get(server + "/api/gtfs-rt-feed/feedMessage?iterationId=" + iterationId + "&gtfsRtId=" + gtfsRtId).done(function (data) {
     var jsonFeed = JSON.stringify(data, undefined, 2);
-    document.getElementById("feedMessage").innerHTML = jsonFeed;
+    document.getElementById("feedMessage").textContent = jsonFeed;
 
     // Hide spinning after 'jsonFeed' is loaded into 'feedMessage' element.
     $(".feed-page-loader").hide();
     // Set 'feed-display' position to 'static' after hiding 'showSpin' element. This make sure 'copy-clipboard' is in fixed position relative to parent.
+    document.getElementById('feed-display').style.position = "static";
+}).fail(function () {
+    document.getElementById("feedMessage").textContent = "Unable to load this feed message.";
+    $(".feed-page-loader").hide();
     document.getElementById('feed-display').style.position = "static";
 });
 
