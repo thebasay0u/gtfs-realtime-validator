@@ -307,6 +307,17 @@
                         </configuration>
                     </execution>
                     <execution>
+                        <id>pin-legacy-report-jquery</id>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>npm</goal>
+                        </goals>
+                        <configuration>
+                            <workingDirectory>target/classes/webroot/gtfs-realtime-validator-webapp/gtfs-validator-master/gtfs-validator-webapp</workingDirectory>
+                            <arguments>install jquery@2.2.4 --no-save</arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
                         <id>gulp build</id>
                         <phase>compile</phase>
                         <goals>

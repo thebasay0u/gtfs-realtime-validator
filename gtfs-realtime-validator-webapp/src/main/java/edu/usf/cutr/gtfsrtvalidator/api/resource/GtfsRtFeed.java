@@ -324,8 +324,8 @@ public class GtfsRtFeed {
          * ORDER BY errorId helps to have errors/warnings in ascending order i.e., first errors in ascending order then warnings in ascending order
          */
         messageIdList = session.createQuery(" SELECT messageId FROM MessageLogModel" +
-                                                " WHERE iterationId = :iterationId" +
-                                                " ORDER BY errorId")
+                                                " WHERE gtfsRtFeedIterationModel.IterationId = :iterationId" +
+                                                " ORDER BY validationRule.errorId")
                 .setParameter("iterationId", iterationId)
                 .list();
 
@@ -520,14 +520,14 @@ public class GtfsRtFeed {
 
             //Get a message list
             List<MessageLogModel> messageLogModels = session.createQuery(
-                                " FROM MessageLogModel WHERE IterationId = :iterationId")
+                                " FROM MessageLogModel WHERE gtfsRtFeedIterationModel.IterationId = :iterationId")
                     .setParameter("iterationId", iterationId)
                     .list();
 
             //For each message get the occurrences
             for (MessageLogModel messageLog : messageLogModels) {
                 List<OccurrenceModel> occurrenceModels = session.createQuery(
-                                "FROM OccurrenceModel WHERE messageId = :messageId")
+                                "FROM OccurrenceModel WHERE messageLogModel.messageId = :messageId")
                         .setParameter("messageId", messageLog.getMessageId())
                         .list();
                 //Add both to the returned list
